@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Generator LJK Wirabuana 2 - Pemeriksa Lembar Jawaban AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 5.5rem;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Hide scrollbar for clean mobile tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom range slider */
+        input[type=range] {
+            accent-color: #0f766e;
+        }
+        /* Print styles specifically for Tab 4 (LJK Generator) */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-ljk-area, #printable-ljk-area * {
+                visibility: visible;
+            }
+            #printable-ljk-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 10mm;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Scanner laser animation */
+        @keyframes scanLaser {
+            0% { top: 8%; opacity: 0.4; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 8%; opacity: 0.4; }
+        }
+        .scan-line {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #14b8a6, #34d399, #14b8a6, transparent);
+            box-shadow: 0 0 12px #14b8a6;
+            animation: scanLaser 2.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- PWA Install Guide Modal -->
+    <div id="pwa-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-md">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900">Install Generator LJK Wirabuana 2</h3>
+                        <p class="text-xs text-slate-500">Akses cepat langsung dari layar utama</p>
+                    </div>
+                </div>
+                <button onclick="closePwaModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                <p class="font-semibold text-slate-800">Cara Install Manual:</p>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-teal-100 text-teal-800 font-bold text-xs px-2 py-0.5 rounded-md mt-0.5">Android</span>
+                    <p>Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas Chrome, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong> atau <strong>"Install Aplikasi"</strong>.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-sky-100 text-sky-800 font-bold text-xs px-2 py-0.5 rounded-md mt-0.5">iPhone</span>
+                    <p>Ketuk ikon <strong>Bagikan (Share)</strong> di Safari bagian bawah, geser ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.</p>
+                </div>
+            </div>
+            <button onclick="closePwaModal()" class="mt-5 w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl transition shadow-sm">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-1">Konfirmasi Hapus</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-5">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="flex gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">Batal</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 no-print">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="scan-line" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Generator LJK <span class="text-teal-600">Wirabuana 2</span></h1>
+                    <p id="header-exam-subtitle" class="text-xs text-slate-500 font-medium truncate max-w-[180px] sm:max-w-xs">Ujian Harian • Belum diatur</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-3 py-2 rounded-xl text-xs font-bold transition shadow-xs">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Install HP</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-3xl mx-auto px-4 pt-4">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: PENGATURAN UJIAN & KUNCI JAWABAN                   -->
+        <!-- ========================================================= -->
+        <section id="tab-1" class="tab-content space-y-4">
+            <!-- Info & Backup Bar -->
+            <div class="bg-gradient-to-r from-teal-700 to-emerald-700 rounded-2xl p-4 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-1">Langkah 1 • Persiapan Guru</span>
+                    <h2 class="font-bold text-lg">Pengaturan & Kunci Jawaban</h2>
+                    <p class="text-xs text-teal-100">Semua perubahan tersimpan otomatis di memori HP Anda.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportConfigJSON()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl text-xs font-semibold backdrop-blur-xs transition">
+                        <i data-lucide="share" class="w-3.5 h-3.5"></i> Backup Data
+                    </button>
+                    <label class="flex items-center gap-1.5 bg-white text-teal-800 hover:bg-teal-50 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition shadow-xs">
+                        <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Restore
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importConfigJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Pengaturan Gemini API Key (BYOK untuk GitHub Pages) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                        <i data-lucide="key" class="w-4 h-4 text-teal-600"></i>
+                        <span>Koneksi Gemini AI (GitHub Pages Ready)</span>
+                    </div>
+                    <span id="api-status-badge" class="text-[11px] font-bold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-lg border border-amber-200">Mode Simulasi Offline</span>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-600">Gemini API Key (Tersimpan aman hanya di browser HP Anda)</label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <input type="password" id="cfg-gemini-api-key" placeholder="Tempel AQ.Ab8... atau AIzaSy... di sini" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-xs sm:text-sm font-mono-code outline-none transition" oninput="saveGeminiApiKey(this.value)">
+                            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" title="Tampilkan/Sembunyikan">
+                                <i id="eye-icon-api" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <button type="button" onclick="testGeminiApiKey()" id="btn-test-api" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition shrink-0 flex items-center gap-1.5">
+                            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                            <span>Uji API</span>
+                        </button>
+                    </div>
+                </div>
+
+                <details class="bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-600">
+                    <summary class="px-3.5 py-2.5 font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+                        <span>Panduan Mendapatkan API Key Gratis (Google AI Studio)</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                    </summary>
+                    <div class="px-3.5 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60">
+                        <p>1. Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-bold underline">aistudio.google.com/apikey</a> dan login dengan akun Google Anda.</p>
+                        <p>2. Klik tombol <strong>"Create API key"</strong> (Gratis kuota harian melimpah untuk koreksi kelas).</p>
+                        <p>3. Salin kode API Key Anda (berawalan <code>AQ.Ab8...</code> atau <code>AIzaSy...</code>) lalu tempel pada kolom di atas.</p>
+                        <p class="text-[11px] text-slate-500 italic pt-1">*Jika dikosongkan, aplikasi otomatis berjalan dalam <strong>Mode Simulasi Offline</strong> untuk uji coba.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Identitas Ujian Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
+                <div class="flex items-center gap-2 text-slate-800 font-bold text-sm border-b border-slate-100 pb-2.5">
+                    <i data-lucide="book-open" class="w-4 h-4 text-teal-600"></i>
+                    <span>Identitas Mata Pelajaran & Bobot Penilaian</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ujian / Mata Pelajaran</label>
+                        <input type="text" id="cfg-exam-name" placeholder="Contoh: PTS Matematika Semester 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-sm outline-none transition" oninput="updateConfigFromUI()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Program Keahlian</label>
+                            <select id="cfg-class-name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-xs sm:text-sm font-semibold bg-white outline-none transition" onchange="updateConfigFromUI()">
+                                <option value="TKRO">TKRO (Kendaraan Ringan)</option>
+                                <option value="TBSM">TBSM (Sepeda Motor)</option>
+                                <option value="TKJ">TKJ (Komputer Jaringan)</option>
+                                <option value="RPL">RPL (Rekayasa Perangkat Lunak)</option>
+                                <option value="Semua Program">Semua Program Keahlian</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">KKM (0-100)</label>
+                            <input type="number" id="cfg-kkm" min="0" max="100" value="75" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-sm font-bold text-center outline-none transition" oninput="updateConfigFromUI()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bobot Nilai PG vs Essay -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                    <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+                        <span class="text-teal-700">Bobot Pilihan Ganda: <span id="lbl-weight-pg">70</span>%</span>
+                        <span class="text-amber-700">Bobot Essay: <span id="lbl-weight-essay">30</span>%</span>
+                    </div>
+                    <input type="range" id="cfg-weight-pg" min="0" max="100" step="5" value="70" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer" oninput="handleWeightSlider(this.value)">
+                    <p class="text-[11px] text-slate-500 mt-1">Geser untuk menyesuaikan proporsi nilai akhir (Total otomatis 100%).</p>
+                </div>
+            </div>
+
+            <!-- Kunci Jawaban Pilihan Ganda Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-teal-600"></i>
+                        <span>Kunci Jawaban Pilihan Ganda</span>
+                    </div>
+                    <span id="pg-filled-badge" class="text-xs font-bold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-lg border border-teal-200">0 / 10 Terisi</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Soal PG (0 - 50)</label>
+                        <input type="number" id="cfg-pg-count" min="0" max="50" value="10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 text-sm font-bold outline-none" onchange="handlePgStructureChange()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Opsi Jawaban</label>
+                        <select id="cfg-pg-options" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 text-sm font-semibold bg-white outline-none" onchange="handlePgStructureChange()">
+                            <option value="4">4 Opsi (A, B, C, D)</option>
+                            <option value="5">5 Opsi (A, B, C, D, E)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Input String Cepat -->
+                <div class="bg-teal-50/60 p-3 rounded-xl border border-teal-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-teal-900">Input Cepat dengan Teks / Acak:</label>
+                        <button type="button" onclick="generateRandomPgKeys()" class="text-[11px] font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-teal-200 shadow-2xs transition">
+                            <i data-lucide="shuffle" class="w-3 h-3"></i> Kunci Acak (Tes)
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="quick-pg-string" placeholder="Ketik berurutan misal: ABCDABCDAB" class="flex-1 px-3 py-2 rounded-xl border border-teal-200 bg-white text-sm font-mono-code uppercase tracking-widest outline-none focus:border-teal-600">
+                        <button onclick="applyQuickPgString()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+                            Terapkan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Tombol Kunci PG -->
+                <div id="pg-key-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+                    <!-- Di-render dinamis oleh JS -->
+                </div>
+            </div>
+
+            <!-- Kunci Jawaban & Rubrik Essay Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                        <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
+                        <span>Kunci Jawaban & Rubrik Essay</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-600">Jumlah Soal:</label>
+                        <input type="number" id="cfg-essay-count" min="0" max="10" value="3" class="w-16 px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-teal-600" onchange="handleEssayCountChange()">
+                    </div>
+                </div>
+
+                <div id="essay-key-list" class="space-y-3">
+                    <!-- Di-render dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: SCAN KAMERA / UPLOAD LEMBAR JAWABAN                -->
+        <!-- ========================================================= -->
+        <section id="tab-2" class="tab-content hidden space-y-4">
+            <!-- Identitas Siswa yang Sedang Dikoreksi -->
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Data Siswa</span>
+                    <button onclick="resetCurrentScan()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Form
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Peserta (Bulatan A–Z)</label>
+                        <input type="text" id="student-name" placeholder="Otomatis terbaca dari LJK atau ketik manual..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 text-sm font-medium outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Peserta (12 Digit)</label>
+                        <input type="text" id="student-id" placeholder="Misal: 202600120001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 text-sm font-mono-code font-medium outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Program</label>
+                        <select id="student-program" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-teal-600 text-xs sm:text-sm font-semibold bg-white outline-none">
+                            <option value="">-- Terdeteksi Otomatis --</option>
+                            <option value="TKRO">TKRO</option>
+                            <option value="TBSM">TBSM</option>
+                            <option value="TKJ">TKJ</option>
+                            <option value="RPL">RPL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran LJK</label>
+                        <select id="student-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-teal-600 text-xs sm:text-sm font-semibold bg-white outline-none">
+                            <option value="">-- Terdeteksi Otomatis --</option>
+                            <option value="PAI">PAI</option>
+                            <option value="PKn">PKn</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                            <option value="Bahasa Inggris">Bahasa Inggris</option>
+                            <option value="Matematika">Matematika</option>
+                            <option value="Mapel Produktif">Mapel Produktif</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Kamera Langsung / Upload Foto LJK -->
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4 text-teal-600"></i>
+                        <span>Pindai Lembar Jawaban (Kamera / Foto)</span>
+                    </h3>
+                    <span id="scan-mode-pill" class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Simulasi Offline</span>
+                </div>
+
+                <!-- Pilihan Tombol Kamera / Galeri -->
+                <div id="capture-controls" class="grid grid-cols-2 gap-2.5">
+                    <button onclick="startLiveCamera()" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition active:scale-[0.98]">
+                        <i data-lucide="aperture" class="w-6 h-6"></i>
+                        <span>Buka Kamera HP</span>
+                    </button>
+                    <label class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm cursor-pointer transition active:scale-[0.98]">
+                        <i data-lucide="image-plus" class="w-6 h-6"></i>
+                        <span>Upload / Jepret File</span>
+                        <input type="file" id="upload-ljk-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </label>
+                </div>
+
+                <!-- Live Camera Viewport (Hidden by default) -->
+                <div id="live-camera-box" class="hidden relative rounded-2xl overflow-hidden bg-black aspect-[3/4] max-h-[440px] w-full mx-auto border-2 border-teal-500 shadow-lg">
+                    <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                    
+                    <!-- Bingkai Panduan LJK (4 Sudut Jangkar) -->
+                    <div class="absolute inset-4 border-2 border-dashed border-white/60 rounded-xl pointer-events-none flex flex-col justify-between p-3">
+                        <div class="flex justify-between">
+                            <div class="w-6 h-6 border-t-4 border-l-4 border-teal-400"></div>
+                            <span class="bg-black/60 text-white text-[10px] px-2.5 py-1 rounded-full backdrop-blur-xs">Paskan LJK di dalam bingkai</span>
+                            <div class="w-6 h-6 border-t-4 border-r-4 border-teal-400"></div>
+                        </div>
+                        <div class="flex justify-between">
+                            <div class="w-6 h-6 border-b-4 border-l-4 border-teal-400"></div>
+                            <div class="w-6 h-6 border-b-4 border-r-4 border-teal-400"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Jepret & Tutup -->
+                    <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-4 px-4">
+                        <button onclick="stopLiveCamera()" class="p-3 rounded-full bg-slate-900/80 text-white hover:bg-rose-600 transition">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="captureFromLiveCamera()" class="w-16 h-16 rounded-full bg-white border-4 border-teal-500 flex items-center justify-center shadow-xl active:scale-90 transition">
+                            <div class="w-12 h-12 rounded-full bg-teal-600"></div>
+                        </button>
+                        <button onclick="switchCameraFacing()" class="p-3 rounded-full bg-slate-900/80 text-white hover:bg-teal-600 transition" title="Ganti Kamera">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Image + Scanning Overlay -->
+                <div id="preview-box" class="hidden space-y-3">
+                    <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 max-h-[360px] flex items-center justify-center">
+                        <img id="ljk-preview-img" src="" alt="Pratinjau Lembar Jawaban" class="max-h-[360px] w-auto object-contain">
+                        
+                        <!-- AI Processing Overlay -->
+                        <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4 text-center">
+                            <div class="scan-line"></div>
+                            <div class="w-12 h-12 border-4 border-teal-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+                            <p class="font-bold text-sm">Memindai LJK Secara Cepat...</p>
+                            <p id="ai-loading-subtext" class="text-xs text-teal-200 mt-1">Mengoptimalkan ketajaman bulatan & tulisan tangan</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="btn-rescan-ai" onclick="analyzeCurrentImageWithGemini()" class="flex-1 py-3 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Analisis Ulang dengan AI</span>
+                        </button>
+                        <button onclick="clearCapturedImage()" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition">
+                            Ganti Foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Hasil Koreksi Interaktif (PG + Essay + Skor Akhir) -->
+            <div id="grading-result-panel" class="space-y-4">
+                <!-- Live Score Banner -->
+                <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Estimasi Nilai Akhir Siswa</p>
+                        <div class="flex items-baseline gap-2 mt-0.5">
+                            <span id="live-final-score" class="text-3xl font-extrabold text-teal-400">0</span>
+                            <span id="live-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">BELUM TUNTAS</span>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs space-y-1">
+                        <div class="text-slate-300">PG: <strong id="live-pg-summary" class="text-white">0/0</strong> (<span id="live-pg-score">0</span>)</div>
+                        <div class="text-slate-300">Essay: <strong id="live-essay-summary" class="text-white">0/0</strong> (<span id="live-essay-score">0</span>)</div>
+                    </div>
+                </div>
+
+                <!-- Koreksi Pilihan Ganda (Bisa diklik guru untuk verifikasi/edit manual) -->
+                <div id="scan-pg-section" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600"></i>
+                            <span>Hasil Bacaan Pilihan Ganda</span>
+                        </h4>
+                        <span class="text-[11px] text-slate-500">Ketuk opsi jika perlu koreksi manual</span>
+                    </div>
+                    <div id="scan-pg-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Koreksi Essay (Transkrip AI + Saran Skor + Slider Guru) -->
+                <div id="scan-essay-section" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="pen-tool" class="w-4 h-4 text-amber-600"></i>
+                            <span>Hasil Bacaan & Penilaian Essay</span>
+                        </h4>
+                        <span class="text-[11px] text-slate-500">Sesuaikan skor bila perlu</span>
+                    </div>
+                    <div id="scan-essay-list" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Tombol Simpan ke Rekap Nilai -->
+                <button onclick="saveStudentGrade()" class="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span>Simpan Nilai Siswa ke Rekap</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: REKAPITULASI NILAI & ANALISIS BUTIR SOAL           -->
+        <!-- ========================================================= -->
+        <section id="tab-3" class="tab-content hidden space-y-4">
+            <!-- Statistik Ringkas Kelas -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">Total Siswa</p>
+                    <p id="stat-total-students" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">Rata-Rata</p>
+                    <p id="stat-avg-score" class="text-2xl font-extrabold text-teal-600 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">Ketuntasan</p>
+                    <p id="stat-pass-rate" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0%</p>
+                </div>
+            </div>
+
+            <!-- Analisis Butir Soal Tersulit -->
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2 text-slate-800 font-bold text-xs sm:text-sm">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-rose-600"></i>
+                    <span>Analisis Butir Soal Tersulit</span>
+                </div>
+                <div id="item-analysis-box" class="text-xs text-slate-500">
+                    Belum ada data siswa yang dikoreksi untuk dianalisis.
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Export & Hapus Rekap -->
+            <div class="flex gap-2">
+                <button onclick="exportGradesToCSV()" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Export Excel (.CSV)</span>
+                </button>
+                <button onclick="confirmClearAllGrades()" class="py-3 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Kosongkan</span>
+                </button>
+            </div>
+
+            <!-- Daftar Nilai Siswa -->
+            <div id="grades-list-container" class="space-y-2.5">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: GENERATOR TEMPLATE LJK PRINTABLE (SMK WIRA BUANA 2)-->
+        <!-- ========================================================= -->
+        <section id="tab-4" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Template LJK Resmi SMK Wira Buana 2</h3>
+                    <p class="text-xs text-slate-500">Otomatis menyesuaikan jumlah soal PG & Essay dari Tab 1.</p>
+                </div>
+                <button onclick="window.print()" class="py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / Simpan PDF</span>
+                </button>
+            </div>
+
+            <!-- Lembar LJK Printable Area (Sesuai Format Resmi SMK Wira Buana 2) -->
+            <div id="printable-ljk-area" class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border-2 border-slate-900 relative text-slate-900 overflow-x-auto">
+                <!-- 4 Fiducial Anchor Squares (Jangkar Kamera) -->
+                <div class="w-4 h-4 bg-black absolute top-2.5 left-2.5"></div>
+                <div class="w-4 h-4 bg-black absolute top-2.5 right-2.5"></div>
+                <div class="w-4 h-4 bg-black absolute bottom-2.5 left-2.5"></div>
+                <div class="w-4 h-4 bg-black absolute bottom-2.5 right-2.5"></div>
+
+                <!-- Kop Resmi SMK Wira Buana 2 -->
+                <div class="border-b-2 border-slate-900 pb-2 mb-3 text-center pt-1 px-4">
+                    <p class="text-[9px] font-bold tracking-widest uppercase text-slate-700">YAYASAN PENDIDIKAN HAJI NOOR HASYIM</p>
+                    <h1 class="font-extrabold text-base sm:text-lg uppercase tracking-wide leading-tight">SMK WIRA BUANA 2</h1>
+                    <p class="text-[8px] font-semibold text-slate-700">NPSN: 20268220 - NSS: 402020213136 | TERAKREDITASI A</p>
+                    <p class="text-[8px] text-slate-600">Teknik Otomotif (TKRO - TBSM) • Teknik Informatika (TKJ - RPL)</p>
+                    <p class="text-[7.5px] text-slate-500">Jl. Camat Kanang RT.05 RW.07 No.13 Ds. Pabuaran Kec. Bojonggede Kab. Bogor Jawa Barat 16320</p>
+                    <div class="mt-1.5 inline-block bg-slate-900 text-white px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-xs">
+                        LEMBAR JAWABAN SUMATIF TENGAH SEMESTER
+                    </div>
+                    <p id="ljk-print-subtitle" class="text-[10px] font-bold text-slate-800 mt-1">Mata Pelajaran: - | Program: -</p>
+                </div>
+
+                <!-- Grid Identitas OMR: Nama Peserta (A-Z) & Nomor Peserta (0-9) + Metadata -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-3 text-[9px]">
+                    <!-- Kolom Kiri: Nama Peserta 18 Kolom A-Z -->
+                    <div class="md:col-span-7 border border-slate-900 p-2 rounded-xs">
+                        <div class="font-bold uppercase border-b border-slate-900 pb-1 mb-1 flex justify-between">
+                            <span>NAMA PESERTA (Huruf Kapital)</span>
+                            <span class="text-[8px] font-normal text-slate-500">Hitamkan bulatan di bawahnya</span>
+                        </div>
+                        <div id="ljk-omr-name-grid" class="overflow-x-auto">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Nomor Peserta, Kelas/Program, Mapel, Petunjuk -->
+                    <div class="md:col-span-5 flex flex-col gap-2">
+                        <!-- Nomor Peserta 10 Digit -->
+                        <div class="border border-slate-900 p-2 rounded-xs">
+                            <div class="font-bold uppercase border-b border-slate-900 pb-1 mb-1">NOMOR PESERTA</div>
+                            <div id="ljk-omr-number-grid">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Kelas/Program & Mata Pelajaran -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="border border-slate-900 p-2 rounded-xs space-y-1">
+                                <div class="font-bold uppercase border-b border-slate-900 pb-0.5 text-[8px]">KELAS / PROGRAM</div>
+                                <div class="space-y-1 pt-0.5 font-semibold">
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border border-slate-900 inline-block"></span> TKRO</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border border-slate-900 inline-block"></span> TBSM</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border border-slate-900 inline-block"></span> TKJ</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border border-slate-900 inline-block"></span> RPL</div>
+                                </div>
+                            </div>
+                            <div class="border border-slate-900 p-2 rounded-xs space-y-1">
+                                <div class="font-bold uppercase border-b border-slate-900 pb-0.5 text-[8px]">MATA PELAJARAN</div>
+                                <div class="space-y-0.5 pt-0.5 font-semibold text-[8px]">
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> PAI</div>
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> PKn</div>
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> B. Indonesia</div>
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> B. Inggris</div>
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> Matematika</div>
+                                    <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-block shrink-0"></span> Produktif</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Petunjuk Menghitamkan & Kotak Nilai / TTD -->
+                        <div class="grid grid-cols-2 gap-2 text-[8px]">
+                            <div class="border border-slate-900 p-1.5 rounded-xs">
+                                <div class="font-bold mb-0.5">Cara Menghitamkan:</div>
+                                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block"></span> BENAR</div>
+                                <div class="flex items-center gap-1 text-slate-600"><span class="w-2.5 h-2.5 rounded-full border border-slate-900 inline-flex items-center justify-center text-[7px]">✕</span> SALAH</div>
+                            </div>
+                            <div class="border border-slate-900 p-1.5 rounded-xs flex flex-col justify-between">
+                                <div class="font-bold border-b border-slate-400 pb-0.5">Tgl Ujian: ...............</div>
+                                <div class="font-bold pt-2">TTD Peserta:</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian I: JAWABAN (5 Kolom 1-50 seperti LJK SMK Wira Buana 2) -->
+                <div id="ljk-print-pg-section" class="mb-3 border border-slate-900 p-2 rounded-xs">
+                    <h3 class="font-bold text-[10px] uppercase bg-slate-900 text-white px-2 py-0.5 mb-2 text-center tracking-wide">
+                        JAWABAN (Hitamkan salah satu pilihan jawaban)
+                    </h3>
+                    <div id="ljk-print-pg-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-x-3 gap-y-1 text-[9px] font-mono-code">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Bagian II: JAWABAN ESAY -->
+                <div id="ljk-print-essay-section" class="border border-slate-900 p-2 rounded-xs">
+                    <h3 class="font-bold text-[10px] uppercase bg-slate-900 text-white px-2 py-0.5 mb-2 tracking-wide">
+                        JAWABAN ESAY
+                    </h3>
+                    <div id="ljk-print-essay-lines" class="space-y-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Mobile-First) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.04)] no-print">
+        <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
+            <button onclick="switchTab(1)" id="nav-btn-1" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-teal-700 bg-teal-50 font-bold transition">
+                <i data-lucide="key-round" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">1. Kunci</span>
+            </button>
+            <button onclick="switchTab(2)" id="nav-btn-2" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition">
+                <i data-lucide="scan" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">2. Scan LJK</span>
+            </button>
+            <button onclick="switchTab(3)" id="nav-btn-3" class="nav-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition">
+                <i data-lucide="clipboard-list" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">3. Rekap</span>
+                <span id="nav-badge-count" class="hidden absolute top-1.5 right-3 sm:right-6 bg-teal-600 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+            <button onclick="switchTab(4)" id="nav-btn-4" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition">
+                <i data-lucide="printer" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">4. Cetak LJK</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hidden Canvas for Image Resizing/Compression before Gemini Vision API -->
+    <canvas id="helper-canvas" class="hidden"></canvas>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. PWA DYNAMIC MANIFEST & SERVICE WORKER SETUP
+         * =========================================================================
+         */
+        let deferredPrompt = null;
+
+        function setupPWA() {
+            try {
+                // Generate SVG icon as Data URI for Manifest
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M120 176v-36a20 20 0 0 1 20-20h36m160 0h36a20 20 0 0 1 20 20v36m0 160v36a20 20 0 0 1-20 20h-36m-160 0h-36a20 20 0 0 1-20-20v-36" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round"/><line x1="100" y1="256" x2="412" y2="256" stroke="#34d399" stroke-width="24" stroke-linecap="round"/><path d="M195 256l42 42 85-90" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+                // Resolve relative base path for GitHub Pages compatibility (e.g. https://user.github.io/repo/)
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+
+                const manifest = {
+                    name: "Generator LJK Wirabuana 2 - Pemeriksa Lembar Jawaban AI",
+                    short_name: "LJK Wirabuana 2",
+                    description: "Aplikasi generator dan pemeriksa lembar jawaban Pilihan Ganda & Essay otomatis Wirabuana 2.",
+                    start_url: baseUrl,
+                    scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
+                    display: "standalone",
+                    background_color: "#f8fafc",
+                    theme_color: "#0f766e",
+                    icons: [
+                        { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                        { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const linkEl = document.createElement('link');
+                linkEl.rel = 'manifest';
+                linkEl.href = manifestUrl;
+                document.head.appendChild(linkEl);
+
+                // Register inline blob Service Worker if supported
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => new Response('Offline mode active')));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn("PWA setup info:", err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        async function triggerInstallPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast("Aplikasi berhasil ditambahkan ke layar utama!", "success");
+                }
+                deferredPrompt = null;
+            } else {
+                const modal = document.getElementById('pwa-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closePwaModal() {
+            const modal = document.getElementById('pwa-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * =========================================================================
+         * 2. APPLICATION STATE & STORAGE MANAGEMENT
+         * =========================================================================
+         */
+        const STORAGE_KEY_CONFIG = 'sikoreksi_ljk_config_v1';
+        const STORAGE_KEY_GRADES = 'sikoreksi_ljk_grades_v1';
+        const STORAGE_KEY_API = 'sikoreksi_gemini_api_key_v1';
+
+        let geminiApiKey = '';
+
+        let appConfig = {
+            examName: 'Sumatif Tengah Semester - Mapel Produktif',
+            className: 'TKJ',
+            kkm: 75,
+            weightPg: 70,
+            pgCount: 40,
+            pgOptions: 5, // 5 Opsi (A, B, C, D, E) sesuai LJK SMK Wira Buana 2
+            pgKeys: Array(40).fill(''),
+            essayCount: 5,
+            essays: [
+                { key: '', maxScore: 20 },
+                { key: '', maxScore: 20 },
+                { key: '', maxScore: 20 },
+                { key: '', maxScore: 20 },
+                { key: '', maxScore: 20 }
+            ]
+        };
+
+        let studentGrades = [];
+
+        // State untuk sesi koreksi aktif di Tab 2
+        let currentScanState = {
+            imageBase64: null,
+            pgAnswers: [], // array of 'A','B','C','D','E' or ''
+            essayResults: [] // array of { transcript: string, score: number, feedback: string }
+        };
+
+        // Camera stream state
+        let mediaStream = null;
+        let facingMode = 'environment';
+
+        function loadFromStorage() {
+            try {
+                const savedApi = localStorage.getItem(STORAGE_KEY_API);
+                if (savedApi) {
+                    geminiApiKey = savedApi.trim();
+                }
+                const savedCfg = localStorage.getItem(STORAGE_KEY_CONFIG);
+                if (savedCfg) {
+                    appConfig = { ...appConfig, ...JSON.parse(savedCfg) };
+                }
+                const savedGrades = localStorage.getItem(STORAGE_KEY_GRADES);
+                if (savedGrades) {
+                    studentGrades = JSON.parse(savedGrades);
+                }
+            } catch (e) {
+                console.error("Gagal memuat data dari localStorage:", e);
+            }
+        }
+
+        function saveGeminiApiKey(val) {
+            geminiApiKey = (val || '').trim();
+            try {
+                if (geminiApiKey) {
+                    localStorage.setItem(STORAGE_KEY_API, geminiApiKey);
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_API);
+                }
+                updateApiStatusIndicators();
+            } catch (e) {
+                console.error("Gagal menyimpan API Key:", e);
+            }
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('cfg-gemini-api-key');
+            const icon = document.getElementById('eye-icon-api');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function updateApiStatusIndicators() {
+            const badge = document.getElementById('api-status-badge');
+            const scanPill = document.getElementById('scan-mode-pill');
+            const hasKey = geminiApiKey && geminiApiKey.length > 10;
+
+            if (badge) {
+                if (hasKey) {
+                    badge.textContent = "API Key Aktif (Gemini 3.8 Flash)";
+                    badge.className = "text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-lg border border-emerald-200";
+                } else {
+                    badge.textContent = "Mode Simulasi Offline";
+                    badge.className = "text-[11px] font-bold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-lg border border-amber-200";
+                }
+            }
+            if (scanPill) {
+                if (hasKey) {
+                    scanPill.textContent = "Gemini 3.8 Vision Aktif";
+                    scanPill.className = "text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200";
+                } else {
+                    scanPill.textContent = "Mode Simulasi Offline";
+                    scanPill.className = "text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200";
+                }
+            }
+        }
+
+        async function testGeminiApiKey() {
+            if (!geminiApiKey) {
+                showToast("Masukkan Gemini API Key terlebih dahulu untuk menguji koneksi.", "warning");
+                return;
+            }
+            const btn = document.getElementById('btn-test-api');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Menguji...</span>`;
+
+            const startTime = performance.now();
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000); // Batas tunggu maksimal 8 detik
+
+            try {
+                // Gunakan endpoint GET metadata model yang sangat ringan & instan (tanpa proses generasi teks)
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash?key=${encodeURIComponent(geminiApiKey)}`;
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data?.error?.message || `HTTP ${response.status}`);
+                }
+
+                const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+                showToast(`Koneksi Berhasil (${elapsed} dtk)! Gemini 3.8 Flash siap digunakan.`, "success");
+                updateApiStatusIndicators();
+            } catch (err) {
+                clearTimeout(timeoutId);
+                if (err.name === 'AbortError') {
+                    showToast("Waktu habis (8 detik). Periksa koneksi internet HP Anda lalu coba lagi.", "error");
+                } else {
+                    showToast(`Koneksi Gagal: ${err.message}`, "error");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        function saveConfigToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(appConfig));
+                updateHeaderSubtitle();
+            } catch (e) {
+                console.error("Gagal menyimpan konfigurasi:", e);
+            }
+        }
+
+        function saveGradesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_GRADES, JSON.stringify(studentGrades));
+                updateNavBadge();
+            } catch (e) {
+                console.error("Gagal menyimpan rekap nilai:", e);
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 3. UI HELPERS (TOAST, CONFIRM MODAL, TABS)
+         * =========================================================================
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-rose-800 text-white border-rose-600',
+                warning: 'bg-amber-800 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            toast.className = `${styles[type] || styles.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function switchTab(tabNumber) {
+            // Stop camera if leaving Tab 2
+            if (tabNumber !== 2 && mediaStream) {
+                stopLiveCamera();
+            }
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabNumber}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-teal-700', 'bg-teal-50', 'font-bold');
+                btn.classList.add('text-slate-500', 'font-medium');
+            });
+
+            const activeBtn = document.getElementById(`nav-btn-${tabNumber}`);
+            activeBtn.classList.remove('text-slate-500', 'font-medium');
+            activeBtn.classList.add('text-teal-700', 'bg-teal-50', 'font-bold');
+
+            if (tabNumber === 2) {
+                syncScanStateWithConfig();
+                renderScanGradingUI();
+            } else if (tabNumber === 3) {
+                renderRecapTab();
+            } else if (tabNumber === 4) {
+                renderPrintableLJK();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderSubtitle() {
+            const sub = document.getElementById('header-exam-subtitle');
+            const name = appConfig.examName || 'Ujian Tanpa Nama';
+            const cls = appConfig.className || '-';
+            sub.textContent = `${name} • ${cls}`;
+        }
+
+        function updateNavBadge() {
+            const badge = document.getElementById('nav-badge-count');
+            if (studentGrades.length > 0) {
+                badge.textContent = studentGrades.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 4. TAB 1: PENGATURAN UJIAN & KUNCI JAWABAN LOGIC
+         * =========================================================================
+         */
+        function initTab1UI() {
+            document.getElementById('cfg-gemini-api-key').value = geminiApiKey;
+            updateApiStatusIndicators();
+            document.getElementById('cfg-exam-name').value = appConfig.examName;
+            document.getElementById('cfg-class-name').value = appConfig.className;
+            document.getElementById('cfg-kkm').value = appConfig.kkm;
+            document.getElementById('cfg-weight-pg').value = appConfig.weightPg;
+            document.getElementById('lbl-weight-pg').textContent = appConfig.weightPg;
+            document.getElementById('lbl-weight-essay').textContent = 100 - appConfig.weightPg;
+            document.getElementById('cfg-pg-count').value = appConfig.pgCount;
+            document.getElementById('cfg-pg-options').value = appConfig.pgOptions;
+            document.getElementById('cfg-essay-count').value = appConfig.essayCount;
+
+            renderPgKeyGrid();
+            renderEssayKeyList();
+            updateHeaderSubtitle();
+        }
+
+        function updateConfigFromUI() {
+            appConfig.examName = document.getElementById('cfg-exam-name').value;
+            appConfig.className = document.getElementById('cfg-class-name').value;
+            appConfig.kkm = Math.min(100, Math.max(0, parseInt(document.getElementById('cfg-kkm').value) || 0));
+            saveConfigToStorage();
+        }
+
+        function handleWeightSlider(val) {
+            const pgW = parseInt(val);
+            appConfig.weightPg = pgW;
+            document.getElementById('lbl-weight-pg').textContent = pgW;
+            document.getElementById('lbl-weight-essay').textContent = 100 - pgW;
+            saveConfigToStorage();
+        }
+
+        function handlePgStructureChange() {
+            let count = parseInt(document.getElementById('cfg-pg-count').value);
+            if (isNaN(count) || count < 0) count = 0;
+            if (count > 50) count = 50;
+            document.getElementById('cfg-pg-count').value = count;
+
+            const opts = parseInt(document.getElementById('cfg-pg-options').value);
+            appConfig.pgCount = count;
+            appConfig.pgOptions = opts;
+
+            // Resize pgKeys array while keeping existing values
+            const newKeys = [];
+            const validChars = opts === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            for (let i = 0; i < count; i++) {
+                const existing = appConfig.pgKeys[i] || '';
+                newKeys.push(validChars.includes(existing) ? existing : '');
+            }
+            appConfig.pgKeys = newKeys;
+
+            saveConfigToStorage();
+            renderPgKeyGrid();
+        }
+
+        function setPgKey(index, optionChar) {
+            appConfig.pgKeys[index] = appConfig.pgKeys[index] === optionChar ? '' : optionChar;
+            saveConfigToStorage();
+            renderPgKeyGrid();
+        }
+
+        function applyQuickPgString() {
+            const raw = document.getElementById('quick-pg-string').value.toUpperCase().replace(/[^A-E]/g, '');
+            if (!raw) {
+                showToast("Masukkan huruf kunci jawaban terlebih dahulu (misal: ABCD)", "warning");
+                return;
+            }
+            const validChars = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            let appliedCount = 0;
+
+            for (let i = 0; i < Math.min(raw.length, appConfig.pgCount); i++) {
+                if (validChars.includes(raw[i])) {
+                    appConfig.pgKeys[i] = raw[i];
+                    appliedCount++;
+                }
+            }
+            saveConfigToStorage();
+            renderPgKeyGrid();
+            showToast(`Berhasil menerapkan ${appliedCount} kunci jawaban PG!`, "success");
+        }
+
+        function generateRandomPgKeys() {
+            if (appConfig.pgCount === 0) {
+                showToast("Jumlah soal PG saat ini 0.", "warning");
+                return;
+            }
+            const validChars = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            const generated = [];
+            for (let i = 0; i < appConfig.pgCount; i++) {
+                generated.push(validChars[Math.floor(Math.random() * validChars.length)]);
+            }
+            appConfig.pgKeys = generated;
+            document.getElementById('quick-pg-string').value = generated.join('');
+            saveConfigToStorage();
+            renderPgKeyGrid();
+            showToast(`Kunci jawaban acak (${appConfig.pgCount} soal) berhasil dibuat!`, "success");
+        }
+
+        function renderPgKeyGrid() {
+            const container = document.getElementById('pg-key-grid');
+            const badge = document.getElementById('pg-filled-badge');
+
+            if (appConfig.pgCount === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic col-span-2 py-2">Tidak ada soal Pilihan Ganda.</p>`;
+                badge.textContent = `0 / 0 Terisi`;
+                return;
+            }
+
+            const options = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            let filled = 0;
+            let html = '';
+
+            for (let i = 0; i < appConfig.pgCount; i++) {
+                const currentKey = appConfig.pgKeys[i] || '';
+                if (currentKey) filled++;
+
+                const buttonsHtml = options.map(opt => {
+                    const isSelected = currentKey === opt;
+                    return `
+                        <button type="button" onclick="setPgKey(${i}, '${opt}')"
+                            class="w-8 h-8 rounded-lg text-xs font-bold transition ${
+                                isSelected 
+                                ? 'bg-teal-600 text-white shadow-xs ring-2 ring-teal-600/30' 
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }">
+                            ${opt}
+                        </button>
+                    `;
+                }).join('');
+
+                html += `
+                    <div class="flex items-center justify-between bg-slate-50/80 border border-slate-200/70 px-3 py-2 rounded-xl">
+                        <span class="text-xs font-extrabold text-slate-700 w-7">${i + 1}.</span>
+                        <div class="flex items-center gap-1.5">
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            badge.textContent = `${filled} / ${appConfig.pgCount} Terisi`;
+        }
+
+        function handleEssayCountChange() {
+            let count = parseInt(document.getElementById('cfg-essay-count').value);
+            if (isNaN(count) || count < 0) count = 0;
+            if (count > 10) count = 10;
+            document.getElementById('cfg-essay-count').value = count;
+            appConfig.essayCount = count;
+
+            const newEssays = [];
+            for (let i = 0; i < count; i++) {
+                newEssays.push(appConfig.essays[i] || { key: '', maxScore: 10 });
+            }
+            appConfig.essays = newEssays;
+
+            saveConfigToStorage();
+            renderEssayKeyList();
+        }
+
+        function updateEssayConfig(index, field, value) {
+            if (!appConfig.essays[index]) return;
+            if (field === 'maxScore') {
+                appConfig.essays[index].maxScore = Math.max(1, parseInt(value) || 10);
+            } else {
+                appConfig.essays[index].key = value;
+            }
+            saveConfigToStorage();
+        }
+
+        function renderEssayKeyList() {
+            const container = document.getElementById('essay-key-list');
+            if (appConfig.essayCount === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Tidak ada soal Essay.</p>`;
+                return;
+            }
+
+            container.innerHTML = appConfig.essays.map((item, idx) => `
+                <div class="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200/70 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-amber-900">Soal Essay No. ${idx + 1}</span>
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-[11px] font-semibold text-slate-600">Skor Maks:</label>
+                            <input type="number" min="1" max="100" value="${item.maxScore}" 
+                                onchange="updateEssayConfig(${idx}, 'maxScore', this.value)"
+                                class="w-16 px-2 py-1 rounded-lg border border-amber-300 bg-white text-xs font-bold text-center outline-none">
+                        </div>
+                    </div>
+                    <textarea rows="2" placeholder="Tulis kunci jawaban ideal atau poin penting penilaian untuk AI..." 
+                        oninput="updateEssayConfig(${idx}, 'key', this.value)"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-teal-600">${item.key}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function exportConfigJSON() {
+            const backupBundle = {
+                version: "2.0",
+                exportedAt: new Date().toISOString(),
+                config: appConfig,
+                grades: studentGrades
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupBundle, null, 2));
+            const downloadAnchor = document.createElement('a');
+            const safeName = (appConfig.examName || 'ljk_wirabuana_2_backup').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `${safeName}_backup.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Backup Kunci & Rekap Nilai (.JSON) berhasil diunduh!", "success");
+        }
+
+        function importConfigJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    // Mendukung format backup bundle baru maupun format config lama
+                    if (imported.config && typeof imported.config.pgCount === 'number') {
+                        appConfig = { ...appConfig, ...imported.config };
+                        saveConfigToStorage();
+                        if (Array.isArray(imported.grades)) {
+                            studentGrades = imported.grades;
+                            saveGradesToStorage();
+                        }
+                        initTab1UI();
+                        showToast(`Restore berhasil! Kunci & ${studentGrades.length} data nilai dimuat.`, "success");
+                    } else if (typeof imported.pgCount === 'number' && Array.isArray(imported.pgKeys)) {
+                        appConfig = { ...appConfig, ...imported };
+                        saveConfigToStorage();
+                        initTab1UI();
+                        showToast("Kunci jawaban berhasil dimuat!", "success");
+                    } else {
+                        showToast("Format file JSON tidak valid.", "error");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file JSON.", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /**
+         * =========================================================================
+         * 5. TAB 2: KAMERA HP, UPLOAD FOTO & GEMINI VISION AI SCANNER
+         * =========================================================================
+         */
+        function syncScanStateWithConfig() {
+            // Ensure pgAnswers length matches pgCount
+            const newPg = [];
+            for (let i = 0; i < appConfig.pgCount; i++) {
+                newPg.push(currentScanState.pgAnswers[i] || '');
+            }
+            currentScanState.pgAnswers = newPg;
+
+            // Ensure essayResults length matches essayCount
+            const newEssays = [];
+            for (let i = 0; i < appConfig.essayCount; i++) {
+                newEssays.push(currentScanState.essayResults[i] || {
+                    transcript: '',
+                    score: 0,
+                    feedback: ''
+                });
+            }
+            currentScanState.essayResults = newEssays;
+        }
+
+        async function startLiveCamera() {
+            try {
+                if (mediaStream) {
+                    stopLiveCamera();
+                }
+                const constraints = {
+                    video: {
+                        facingMode: facingMode,
+                        width: { ideal: 1024 },
+                        height: { ideal: 1365 }
+                    },
+                    audio: false
+                };
+                mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const videoEl = document.getElementById('camera-video');
+                videoEl.srcObject = mediaStream;
+
+                document.getElementById('capture-controls').classList.add('hidden');
+                document.getElementById('preview-box').classList.add('hidden');
+                document.getElementById('live-camera-box').classList.remove('hidden');
+            } catch (err) {
+                console.error("Camera error:", err);
+                showToast("Kamera langsung tidak diizinkan/tersedia. Gunakan tombol 'Upload / Jepret File'.", "warning");
+            }
+        }
+
+        function stopLiveCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            document.getElementById('live-camera-box').classList.add('hidden');
+            if (!currentScanState.imageBase64) {
+                document.getElementById('capture-controls').classList.remove('hidden');
+            }
+        }
+
+        function switchCameraFacing() {
+            facingMode = facingMode === 'environment' ? 'user' : 'environment';
+            startLiveCamera();
+        }
+
+        function compressAndEnhanceLjkSource(sourceEl, srcW, srcH) {
+            const canvas = document.getElementById('helper-canvas');
+            const maxDim = 960; // Ukuran ideal: tajam untuk OMR/OCR namun ukuran file ~70% lebih ringan
+            let w = srcW;
+            let h = srcH;
+
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            // Tingkatkan kontras & ketajaman sedikit agar bulatan pensil/pulpen lebih cepat terbaca AI
+            if ('filter' in ctx) {
+                ctx.filter = 'contrast(1.18) brightness(1.03)';
+            }
+            ctx.drawImage(sourceEl, 0, 0, w, h);
+            return canvas.toDataURL('image/jpeg', 0.78);
+        }
+
+        function captureFromLiveCamera() {
+            const videoEl = document.getElementById('camera-video');
+            const dataUrl = compressAndEnhanceLjkSource(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+            stopLiveCamera();
+            setCapturedImageAndScan(dataUrl);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const compressedDataUrl = compressAndEnhanceLjkSource(img, img.width, img.height);
+                    setCapturedImageAndScan(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function setCapturedImageAndScan(dataUrl) {
+            currentScanState.imageBase64 = dataUrl;
+            document.getElementById('ljk-preview-img').src = dataUrl;
+            document.getElementById('capture-controls').classList.add('hidden');
+            document.getElementById('live-camera-box').classList.add('hidden');
+            document.getElementById('preview-box').classList.remove('hidden');
+
+            // Automatically trigger Gemini AI Vision analysis
+            analyzeCurrentImageWithGemini();
+        }
+
+        function clearCapturedImage() {
+            currentScanState.imageBase64 = null;
+            document.getElementById('ljk-preview-img').src = '';
+            document.getElementById('preview-box').classList.add('hidden');
+            document.getElementById('capture-controls').classList.remove('hidden');
+        }
+
+        function resetCurrentScan() {
+            clearCapturedImage();
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-id').value = '';
+            document.getElementById('student-program').value = '';
+            document.getElementById('student-subject').value = '';
+            currentScanState.pgAnswers = Array(appConfig.pgCount).fill('');
+            currentScanState.essayResults = Array(appConfig.essayCount).fill(null).map(() => ({
+                transcript: '',
+                score: 0,
+                feedback: ''
+            }));
+            renderScanGradingUI();
+            showToast("Form koreksi telah direset.", "info");
+        }
+
+        /**
+         * GEMINI VISION API INTEGRATION (OMR + HANDWRITING OCR + ESSAY GRADING)
+         * Dilengkapi fallback otomatis ke Mode Simulasi Offline jika API Key kosong
+         */
+        async function analyzeCurrentImageWithGemini() {
+            if (!currentScanState.imageBase64) {
+                showToast("Ambil atau unggah foto lembar jawaban terlebih dahulu.", "warning");
+                return;
+            }
+
+            const overlay = document.getElementById('ai-loading-overlay');
+            const subtext = document.getElementById('ai-loading-subtext');
+            overlay.classList.remove('hidden');
+
+            // Jika API Key belum diisi, jalankan Mode Simulasi Offline agar tetap bisa diuji di GitHub Pages
+            if (!geminiApiKey || geminiApiKey.length <= 10) {
+                subtext.textContent = "Mode Simulasi Cepat...";
+                await new Promise(r => setTimeout(r, 350));
+
+                const demoNames = ["AHMAD FAUZAN", "SITI NURHALIZA", "BUDI SANTOSO", "DEWI LESTARI", "RIZKY PRATAMA"];
+                const demoPrograms = ["TKRO", "TBSM", "TKJ", "RPL"];
+                const demoSubjects = ["PAI", "PKn", "Bahasa Indonesia", "Bahasa Inggris", "Matematika", "Mapel Produktif"];
+                const nameInput = document.getElementById('student-name');
+                const idInput = document.getElementById('student-id');
+                const progInput = document.getElementById('student-program');
+                const subjInput = document.getElementById('student-subject');
+                if (!nameInput.value.trim()) {
+                    nameInput.value = demoNames[Math.floor(Math.random() * demoNames.length)] + " (DEMO)";
+                }
+                if (!idInput.value.trim()) {
+                    idInput.value = "202602" + String(Math.floor(100000 + Math.random() * 899999));
+                }
+                if (!progInput.value) {
+                    progInput.value = demoPrograms[Math.floor(Math.random() * demoPrograms.length)];
+                }
+                if (!subjInput.value) {
+                    subjInput.value = demoSubjects[Math.floor(Math.random() * demoSubjects.length)];
+                }
+
+                const validChars = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                for (let i = 0; i < appConfig.pgCount; i++) {
+                    const key = appConfig.pgKeys[i];
+                    // 80% mengikuti kunci jawaban jika ada agar guru bisa melihat simulasi skor realistis
+                    if (key && Math.random() < 0.8) {
+                        currentScanState.pgAnswers[i] = key;
+                    } else {
+                        currentScanState.pgAnswers[i] = validChars[Math.floor(Math.random() * validChars.length)];
+                    }
+                }
+
+                for (let i = 0; i < appConfig.essayCount; i++) {
+                    const maxS = appConfig.essays[i]?.maxScore || 10;
+                    const simScore = Math.max(1, Math.round(maxS * (0.7 + Math.random() * 0.3)));
+                    currentScanState.essayResults[i] = {
+                        transcript: `[Simulasi OCR] Jawaban siswa untuk nomor ${i + 1} sesuai konsep inti materi.`,
+                        score: simScore,
+                        feedback: "Mode Simulasi Offline aktif. Masukkan Gemini API Key di Tab 1 untuk membaca tulisan tangan asli."
+                    };
+                }
+
+                overlay.classList.add('hidden');
+                renderScanGradingUI();
+                showToast("Simulasi selesai! Masukkan Gemini API Key di Tab 1 untuk pemindaian AI nyata.", "warning");
+                return;
+            }
+
+            const startTime = performance.now();
+            subtext.textContent = "Membaca identitas, bulatan PG & tulisan tangan Essay...";
+
+            try {
+                const base64Clean = currentScanState.imageBase64.split(',')[1];
+                const maxOptionLetter = appConfig.pgOptions === 4 ? 'D' : 'E';
+
+                const essayRubricPrompt = appConfig.essays.map((e, idx) =>
+                    `No.${idx + 1} (Maks ${e.maxScore}): "${e.key || 'Nilai relevansi'}"`
+                ).join('; ');
+
+                const promptText = `Ekstrak data LJK SMK Wira Buana 2 ini ke JSON secara cepat dan akurat:
+1. studentName: Nama Peserta dari kotak/bulatan A-Z (huruf kapital).
+2. studentId: Nomor Peserta dari kotak/bulatan 0-9.
+3. studentProgram: Bulatan hitam pada Kelas/Program ("TKRO", "TBSM", "TKJ", "RPL", atau "").
+4. studentSubject: Bulatan hitam pada Mapel ("PAI", "PKn", "Bahasa Indonesia", "Bahasa Inggris", "Matematika", "Mapel Produktif", atau "").
+5. pgAnswers: Array tepat ${appConfig.pgCount} elemen (nomor 1 s.d. ${appConfig.pgCount}, susunan vertikal per 10 nomor) berisi huruf bulatan hitam A-${maxOptionLetter} atau "" jika kosong/ganda.
+6. essayEvaluations: ${appConfig.essayCount > 0 ? `Salin tulisan tangan pada bagian JAWABAN ESAY nomor 1-${appConfig.essayCount} dan beri skor berdasarkan rubrik: ${essayRubricPrompt}` : 'Kosongkan array [] karena tidak ada soal essay.'}`;
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: promptText },
+                                {
+                                    inlineData: {
+                                        mimeType: "image/jpeg",
+                                        data: base64Clean
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        temperature: 0.1,
+                        thinkingConfig: { thinkingBudget: 0 },
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                studentName: { type: "STRING" },
+                                studentId: { type: "STRING" },
+                                studentProgram: { type: "STRING" },
+                                studentSubject: { type: "STRING" },
+                                pgAnswers: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                },
+                                essayEvaluations: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            questionNumber: { type: "INTEGER" },
+                                            studentTranscript: { type: "STRING" },
+                                            suggestedScore: { type: "NUMBER" },
+                                            feedback: { type: "STRING" }
+                                        },
+                                        required: ["questionNumber", "studentTranscript", "suggestedScore", "feedback"]
+                                    }
+                                }
+                            },
+                            required: ["studentName", "studentId", "studentProgram", "studentSubject", "pgAnswers", "essayEvaluations"]
+                        }
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!rawJsonText) {
+                    throw new Error("Respons AI kosong atau tidak valid.");
+                }
+
+                const parsed = JSON.parse(rawJsonText);
+
+                // Populate Student Info if detected and input is currently empty
+                const nameInput = document.getElementById('student-name');
+                const idInput = document.getElementById('student-id');
+                const progInput = document.getElementById('student-program');
+                const subjInput = document.getElementById('student-subject');
+                if (parsed.studentName && !nameInput.value.trim()) {
+                    nameInput.value = parsed.studentName.trim().toUpperCase();
+                }
+                if (parsed.studentId && !idInput.value.trim()) {
+                    idInput.value = parsed.studentId.trim();
+                }
+                if (parsed.studentProgram && !progInput.value) {
+                    const validProgs = ['TKRO', 'TBSM', 'TKJ', 'RPL'];
+                    const cleanProg = parsed.studentProgram.trim().toUpperCase();
+                    if (validProgs.includes(cleanProg)) progInput.value = cleanProg;
+                }
+                if (parsed.studentSubject && !subjInput.value) {
+                    subjInput.value = parsed.studentSubject.trim();
+                }
+
+                // Populate PG Answers
+                const validChars = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                for (let i = 0; i < appConfig.pgCount; i++) {
+                    const ans = (parsed.pgAnswers?.[i] || '').toUpperCase().trim();
+                    currentScanState.pgAnswers[i] = validChars.includes(ans) ? ans : '';
+                }
+
+                // Populate Essay Results
+                for (let i = 0; i < appConfig.essayCount; i++) {
+                    const evalItem = parsed.essayEvaluations?.[i];
+                    const maxS = appConfig.essays[i]?.maxScore || 10;
+                    if (evalItem) {
+                        const clampedScore = Math.min(maxS, Math.max(0, Math.round(evalItem.suggestedScore || 0)));
+                        currentScanState.essayResults[i] = {
+                            transcript: evalItem.studentTranscript || '(Tidak terbaca / kosong)',
+                            score: clampedScore,
+                            feedback: evalItem.feedback || ''
+                        };
+                    }
+                }
+
+                const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(1);
+                renderScanGradingUI();
+                showToast(`Selesai dalam ${elapsedSec} detik! Silakan cek & simpan nilai.`, "success");
+
+            } catch (error) {
+                console.error("AI Vision Scan Error:", error);
+                showToast(`Gagal memproses AI (${error.message}). Periksa API Key atau isi manual di bawah.`, "error");
+                renderScanGradingUI();
+            } finally {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        async function fetchWithBackoff(url, options, retries = 2, delay = 600) {
+            for (let i = 0; i < retries; i++) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 20000); // Batas tunggu maksimal 20 detik
+                try {
+                    const res = await fetch(url, { ...options, signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+                    }
+                    return res;
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    if (err.name === 'AbortError') {
+                        throw new Error("Koneksi internet lambat (Timeout 20 detik). Coba foto ulang.");
+                    }
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        /**
+         * RENDER & CALCULATE LIVE GRADING UI (TAB 2)
+         */
+        function toggleStudentPgAnswer(index, opt) {
+            currentScanState.pgAnswers[index] = currentScanState.pgAnswers[index] === opt ? '' : opt;
+            renderScanGradingUI();
+        }
+
+        function updateStudentEssayScore(index, newScore) {
+            const maxS = appConfig.essays[index]?.maxScore || 10;
+            const val = Math.min(maxS, Math.max(0, parseInt(newScore) || 0));
+            currentScanState.essayResults[index].score = val;
+            
+            const labelEl = document.getElementById(`essay-score-val-${index}`);
+            if (labelEl) labelEl.textContent = val;
+            
+            recalculateLiveScore();
+        }
+
+        function updateStudentEssayTranscript(index, newText) {
+            currentScanState.essayResults[index].transcript = newText;
+        }
+
+        function recalculateLiveScore() {
+            // 1. Hitung Skor PG (Skala 0 - 100)
+            let pgCorrect = 0;
+            for (let i = 0; i < appConfig.pgCount; i++) {
+                const key = appConfig.pgKeys[i];
+                const ans = currentScanState.pgAnswers[i];
+                if (key && ans && key === ans) {
+                    pgCorrect++;
+                }
+            }
+            const pgScore100 = appConfig.pgCount > 0 ? (pgCorrect / appConfig.pgCount) * 100 : 0;
+
+            // 2. Hitung Skor Essay (Skala 0 - 100)
+            let essayEarned = 0;
+            let essayMaxTotal = 0;
+            for (let i = 0; i < appConfig.essayCount; i++) {
+                const maxS = appConfig.essays[i]?.maxScore || 10;
+                essayMaxTotal += maxS;
+                essayEarned += (currentScanState.essayResults[i]?.score || 0);
+            }
+            const essayScore100 = essayMaxTotal > 0 ? (essayEarned / essayMaxTotal) * 100 : 0;
+
+            // 3. Hitung Nilai Akhir Berbobot
+            let finalScore = 0;
+            if (appConfig.pgCount > 0 && appConfig.essayCount > 0) {
+                const wPg = appConfig.weightPg / 100;
+                const wEssay = (100 - appConfig.weightPg) / 100;
+                finalScore = (pgScore100 * wPg) + (essayScore100 * wEssay);
+            } else if (appConfig.pgCount > 0) {
+                finalScore = pgScore100;
+            } else if (appConfig.essayCount > 0) {
+                finalScore = essayScore100;
+            }
+
+            const roundedFinal = Math.round(finalScore * 10) / 10;
+            const isPass = roundedFinal >= appConfig.kkm;
+
+            document.getElementById('live-final-score').textContent = roundedFinal;
+            document.getElementById('live-pg-summary').textContent = `${pgCorrect}/${appConfig.pgCount}`;
+            document.getElementById('live-pg-score').textContent = Math.round(pgScore100);
+            document.getElementById('live-essay-summary').textContent = `${essayEarned}/${essayMaxTotal}`;
+            document.getElementById('live-essay-score').textContent = Math.round(essayScore100);
+
+            const badge = document.getElementById('live-status-badge');
+            if (isPass) {
+                badge.textContent = "TUNTAS KKM";
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            } else {
+                badge.textContent = "REMEDIAL";
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40";
+            }
+
+            return {
+                pgCorrect,
+                pgScore100: Math.round(pgScore100 * 10) / 10,
+                essayEarned,
+                essayMaxTotal,
+                essayScore100: Math.round(essayScore100 * 10) / 10,
+                finalScore: roundedFinal,
+                isPass
+            };
+        }
+
+        function renderScanGradingUI() {
+            syncScanStateWithConfig();
+
+            // Render PG Section
+            const pgSec = document.getElementById('scan-pg-section');
+            const pgList = document.getElementById('scan-pg-list');
+
+            if (appConfig.pgCount === 0) {
+                pgSec.classList.add('hidden');
+            } else {
+                pgSec.classList.remove('hidden');
+                const options = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                let html = '';
+
+                for (let i = 0; i < appConfig.pgCount; i++) {
+                    const key = appConfig.pgKeys[i] || '-';
+                    const ans = currentScanState.pgAnswers[i] || '';
+                    const isCorrect = key !== '-' && ans === key;
+                    const isWrong = ans !== '' && key !== '-' && ans !== key;
+
+                    let rowBg = 'bg-slate-50 border-slate-200';
+                    let statusIcon = `<span class="text-[10px] font-bold text-slate-400">Kosong</span>`;
+
+                    if (isCorrect) {
+                        rowBg = 'bg-emerald-50/70 border-emerald-300';
+                        statusIcon = `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">✓ Benar</span>`;
+                    } else if (isWrong) {
+                        rowBg = 'bg-rose-50/70 border-rose-300';
+                        statusIcon = `<span class="text-[10px] font-extrabold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">✕ Kunci: ${key}</span>`;
+                    } else if (key !== '-') {
+                        statusIcon = `<span class="text-[10px] font-semibold text-slate-500">Kunci: ${key}</span>`;
+                    }
+
+                    const optBtns = options.map(opt => {
+                        const active = ans === opt;
+                        let btnColor = 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100';
+                        if (active) {
+                            btnColor = isCorrect 
+                                ? 'bg-emerald-600 text-white border-emerald-600 font-extrabold' 
+                                : (isWrong ? 'bg-rose-600 text-white border-rose-600 font-extrabold' : 'bg-teal-600 text-white border-teal-600 font-extrabold');
+                        }
+                        return `<button type="button" onclick="toggleStudentPgAnswer(${i}, '${opt}')" class="w-7 h-7 rounded-lg text-xs transition ${btnColor}">${opt}</button>`;
+                    }).join('');
+
+                    html += `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${rowBg}">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-slate-800 w-6">${i + 1}.</span>
+                                <div class="flex gap-1">${optBtns}</div>
+                            </div>
+                            <div>${statusIcon}</div>
+                        </div>
+                    `;
+                }
+                pgList.innerHTML = html;
+            }
+
+            // Render Essay Section
+            const essaySec = document.getElementById('scan-essay-section');
+            const essayList = document.getElementById('scan-essay-list');
+
+            if (appConfig.essayCount === 0) {
+                essaySec.classList.add('hidden');
+            } else {
+                essaySec.classList.remove('hidden');
+                essayList.innerHTML = appConfig.essays.map((cfgEssay, idx) => {
+                    const res = currentScanState.essayResults[idx] || { transcript: '', score: 0, feedback: '' };
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-800">Essay No. ${idx + 1}</span>
+                                <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-lg">
+                                    Skor: <span id="essay-score-val-${idx}">${res.score}</span> / ${cfgEssay.maxScore}
+                                </span>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Transkrip Jawaban Siswa (Hasil OCR AI):</label>
+                                <textarea rows="2" oninput="updateStudentEssayTranscript(${idx}, this.value)"
+                                    placeholder="Hasil pembacaan tulisan tangan siswa..."
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 outline-none focus:border-teal-600">${res.transcript}</textarea>
+                            </div>
+
+                            ${res.feedback ? `
+                                <div class="text-[11px] bg-teal-50 text-teal-800 p-2.5 rounded-lg border border-teal-200/70">
+                                    <strong>Catatan AI:</strong> ${res.feedback}
+                                </div>
+                            ` : ''}
+
+                            <div class="flex items-center gap-3 pt-1">
+                                <span class="text-[11px] font-bold text-slate-600">0</span>
+                                <input type="range" min="0" max="${cfgEssay.maxScore}" value="${res.score}" 
+                                    oninput="updateStudentEssayScore(${idx}, this.value)"
+                                    class="flex-1 h-2 bg-slate-200 rounded-lg cursor-pointer">
+                                <span class="text-[11px] font-bold text-slate-600">${cfgEssay.maxScore}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            recalculateLiveScore();
+        }
+
+        function saveStudentGrade() {
+            const nameInput = document.getElementById('student-name');
+            const idInput = document.getElementById('student-id');
+            const progInput = document.getElementById('student-program');
+            const subjInput = document.getElementById('student-subject');
+            const studentName = nameInput.value.trim();
+
+            if (!studentName) {
+                showToast("Mohon isi Nama Peserta terlebih dahulu sebelum menyimpan.", "warning");
+                nameInput.focus();
+                return;
+            }
+
+            const calc = recalculateLiveScore();
+            const record = {
+                id: Date.now().toString(),
+                timestamp: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+                studentName: studentName,
+                studentId: idInput.value.trim() || '-',
+                studentProgram: progInput.value || appConfig.className || '-',
+                studentSubject: subjInput.value || appConfig.examName || '-',
+                pgAnswers: [...currentScanState.pgAnswers],
+                pgCorrect: calc.pgCorrect,
+                pgTotal: appConfig.pgCount,
+                pgScore100: calc.pgScore100,
+                essayEarned: calc.essayEarned,
+                essayMaxTotal: calc.essayMaxTotal,
+                essayScore100: calc.essayScore100,
+                finalScore: calc.finalScore,
+                isPass: calc.isPass
+            };
+
+            studentGrades.unshift(record);
+            saveGradesToStorage();
+            showToast(`Nilai ${studentName} (${calc.finalScore}) berhasil disimpan!`, "success");
+            resetCurrentScan();
+        }
+
+        /**
+         * =========================================================================
+         * 6. TAB 3: REKAPITULASI NILAI & ANALISIS BUTIR SOAL
+         * =========================================================================
+         */
+        function renderRecapTab() {
+            const total = studentGrades.length;
+            document.getElementById('stat-total-students').textContent = total;
+
+            if (total === 0) {
+                document.getElementById('stat-avg-score').textContent = '0';
+                document.getElementById('stat-pass-rate').textContent = '0%';
+                document.getElementById('item-analysis-box').innerHTML = 'Belum ada data siswa yang dikoreksi untuk dianalisis.';
+                document.getElementById('grades-list-container').innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-400">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm font-semibold text-slate-600">Belum Ada Rekap Nilai</p>
+                        <p class="text-xs mt-1">Gunakan menu "2. Scan LJK" untuk mulai memeriksa jawaban siswa.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const sumScore = studentGrades.reduce((acc, s) => acc + s.finalScore, 0);
+            const avgScore = Math.round((sumScore / total) * 10) / 10;
+            const passCount = studentGrades.filter(s => s.finalScore >= appConfig.kkm).length;
+            const passRate = Math.round((passCount / total) * 100);
+
+            document.getElementById('stat-avg-score').textContent = avgScore;
+            document.getElementById('stat-pass-rate').textContent = `${passRate}%`;
+
+            // Analisis Butir Soal PG (Mencari nomor yang paling banyak salah)
+            if (appConfig.pgCount > 0) {
+                const wrongCounts = [];
+                for (let i = 0; i < appConfig.pgCount; i++) {
+                    const key = appConfig.pgKeys[i];
+                    if (!key) continue;
+                    let wrong = 0;
+                    studentGrades.forEach(st => {
+                        if (st.pgAnswers && st.pgAnswers[i] !== key) wrong++;
+                    });
+                    wrongCounts.push({ num: i + 1, wrong, pct: Math.round((wrong / total) * 100) });
+                }
+                wrongCounts.sort((a, b) => b.wrong - a.wrong);
+                const topHard = wrongCounts.filter(x => x.wrong > 0).slice(0, 4);
+
+                if (topHard.length > 0) {
+                    document.getElementById('item-analysis-box').innerHTML = `
+                        <p class="mb-2 text-slate-600">Soal Pilihan Ganda dengan tingkat kesalahan tertinggi:</p>
+                        <div class="flex flex-wrap gap-2">
+                            ${topHard.map(item => `
+                                <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">
+                                    No. ${item.num} <span class="font-normal text-[11px]">(${item.wrong}/${total} siswa salah • ${item.pct}%)</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('item-analysis-box').innerHTML = `<span class="text-emerald-700 font-semibold">Semua butir soal Pilihan Ganda dijawab benar oleh seluruh siswa!</span>`;
+                }
+            } else {
+                document.getElementById('item-analysis-box').innerHTML = `Ujian ini hanya menggunakan soal Essay.`;
+            }
+
+            // Render Daftar Kartu Nilai Siswa
+            const listContainer = document.getElementById('grades-list-container');
+            listContainer.innerHTML = studentGrades.map(st => {
+                const pass = st.finalScore >= appConfig.kkm;
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h4 class="font-bold text-sm text-slate-900 truncate">${st.studentName}</h4>
+                                <span class="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-md">${st.studentProgram || '-'}</span>
+                                <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">No: ${st.studentId}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+                                <span>PG: <strong class="text-slate-700">${st.pgCorrect}/${st.pgTotal}</strong> (${st.pgScore100})</span>
+                                <span>Essay: <strong class="text-slate-700">${st.essayEarned}/${st.essayMaxTotal}</strong> (${st.essayScore100})</span>
+                                <span class="text-[10px] text-slate-400">${st.studentSubject || ''} • ${st.timestamp}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="text-right">
+                                <span class="block text-xl font-extrabold ${pass ? 'text-emerald-600' : 'text-rose-600'}">${st.finalScore}</span>
+                                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded ${pass ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                    ${pass ? 'TUNTAS' : 'REMEDIAL'}
+                                </span>
+                            </div>
+                            <button onclick="deleteSingleGrade('${st.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Hapus Data">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function deleteSingleGrade(id) {
+            showConfirmModal("Hapus Nilai Siswa", "Data nilai siswa ini akan dihapus permanen dari rekap.", () => {
+                studentGrades = studentGrades.filter(s => s.id !== id);
+                saveGradesToStorage();
+                renderRecapTab();
+                showToast("Data siswa dihapus.", "info");
+            });
+        }
+
+        function confirmClearAllGrades() {
+            if (studentGrades.length === 0) return;
+            showConfirmModal("Kosongkan Semua Rekap", "Semua data nilai siswa pada ujian ini akan dihapus permanen.", () => {
+                studentGrades = [];
+                saveGradesToStorage();
+                renderRecapTab();
+                showToast("Semua rekap nilai berhasil dikosongkan.", "info");
+            });
+        }
+
+        function exportGradesToCSV() {
+            if (studentGrades.length === 0) {
+                showToast("Belum ada data nilai untuk diexport.", "warning");
+                return;
+            }
+
+            const headers = ["No", "Nama Peserta", "Nomor Peserta", "Kelas/Program", "Mata Pelajaran", "PG Benar", "Total PG", "Skor PG", "Skor Essay", "Nilai Akhir", "Status KKM", "Waktu Koreksi"];
+            const rows = studentGrades.map((st, idx) => [
+                idx + 1,
+                `"${st.studentName.replace(/"/g, '""')}"`,
+                `"${st.studentId}"`,
+                `"${st.studentProgram || appConfig.className || '-'}"`,
+                `"${st.studentSubject || appConfig.examName || '-'}"`,
+                st.pgCorrect,
+                st.pgTotal,
+                st.pgScore100,
+                st.essayScore100,
+                st.finalScore,
+                st.finalScore >= appConfig.kkm ? "TUNTAS" : "REMEDIAL",
+                `"${st.timestamp}"`
+            ]);
+
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const safeExam = (appConfig.examName || 'rekap_nilai').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute("href", url);
+            link.setAttribute("download", `rekap_${safeExam}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast("File Excel (.CSV) berhasil diunduh!", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 7. TAB 4: GENERATOR TEMPLATE LJK PRINTABLE (SMK WIRA BUANA 2)
+         * =========================================================================
+         */
+        function renderPrintableLJK() {
+            document.getElementById('ljk-print-subtitle').textContent =
+                `Mata Pelajaran: ${appConfig.examName || '-'}  |  Program Keahlian: ${appConfig.className || '-'}`;
+
+            // Render Grid Bulatan Nama Peserta (18 kolom x A-Z)
+            const nameGridEl = document.getElementById('ljk-omr-name-grid');
+            if (nameGridEl) {
+                const cols = 18;
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                let boxRow = `<div class="grid grid-cols-18 gap-0.5 mb-1" style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));">`;
+                for (let c = 0; c < cols; c++) {
+                    boxRow += `<div class="h-4 border border-slate-800 bg-slate-50"></div>`;
+                }
+                boxRow += `</div>`;
+
+                let bubblesHtml = `<div class="space-y-0.5">`;
+                letters.forEach(ch => {
+                    bubblesHtml += `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:1px;">`;
+                    for (let c = 0; c < cols; c++) {
+                        bubblesHtml += `<span class="w-3 h-3 mx-auto rounded-full border border-slate-700 inline-flex items-center justify-center text-[6.5px] font-bold text-slate-700">${ch}</span>`;
+                    }
+                    bubblesHtml += `</div>`;
+                });
+                bubblesHtml += `</div>`;
+                nameGridEl.innerHTML = boxRow + bubblesHtml;
+            }
+
+            // Render Grid Bulatan Nomor Peserta (10 kolom x 0-9)
+            const numGridEl = document.getElementById('ljk-omr-number-grid');
+            if (numGridEl) {
+                const nCols = 10;
+                let boxRow = `<div class="mb-1" style="display:grid;grid-template-columns:repeat(${nCols},minmax(0,1fr));gap:2px;">`;
+                for (let c = 0; c < nCols; c++) {
+                    boxRow += `<div class="h-4 border border-slate-800 bg-slate-50"></div>`;
+                }
+                boxRow += `</div>`;
+
+                let bubblesHtml = `<div class="space-y-0.5">`;
+                for (let d = 0; d <= 9; d++) {
+                    bubblesHtml += `<div style="display:grid;grid-template-columns:repeat(${nCols},minmax(0,1fr));gap:2px;">`;
+                    for (let c = 0; c < nCols; c++) {
+                        bubblesHtml += `<span class="w-3 h-3 mx-auto rounded-full border border-slate-700 inline-flex items-center justify-center text-[7px] font-bold text-slate-700">${d}</span>`;
+                    }
+                    bubblesHtml += `</div>`;
+                }
+                bubblesHtml += `</div>`;
+                numGridEl.innerHTML = boxRow + bubblesHtml;
+            }
+
+            const pgSec = document.getElementById('ljk-print-pg-section');
+            const pgGrid = document.getElementById('ljk-print-pg-grid');
+
+            if (appConfig.pgCount === 0) {
+                pgSec.classList.add('hidden');
+            } else {
+                pgSec.classList.remove('hidden');
+                const options = appConfig.pgOptions === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                // Susun per kolom vertikal 10 nomor (1-10, 11-20, 21-30, 31-40, 41-50) seperti LJK asli
+                const totalCols = Math.ceil(appConfig.pgCount / 10);
+                let html = '';
+                for (let col = 0; col < totalCols; col++) {
+                    html += `<div class="space-y-1 border-r last:border-r-0 border-slate-200 pr-1.5">`;
+                    for (let row = 0; row < 10; row++) {
+                        const qIdx = col * 10 + row;
+                        if (qIdx >= appConfig.pgCount) break;
+                        const numStr = (qIdx + 1).toString().padStart(2, '0');
+                        const circles = options.map(opt =>
+                            `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-slate-800 text-[7.5px] font-bold">${opt}</span>`
+                        ).join('');
+                        html += `
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-bold text-[8.5px] w-4">${numStr}</span>
+                                <div class="flex items-center gap-0.5">${circles}</div>
+                            </div>
+                        `;
+                    }
+                    html += `</div>`;
+                }
+                pgGrid.innerHTML = html;
+            }
+
+            const essaySec = document.getElementById('ljk-print-essay-section');
+            const essayLines = document.getElementById('ljk-print-essay-lines');
+
+            if (appConfig.essayCount === 0) {
+                essaySec.classList.add('hidden');
+            } else {
+                essaySec.classList.remove('hidden');
+                let html = '';
+                for (let i = 0; i < appConfig.essayCount; i++) {
+                    html += `
+                        <div class="border-b border-dotted border-slate-400 pb-1">
+                            <span class="text-[8.5px] font-bold text-slate-700">${i + 1}.</span>
+                        </div>
+                    `;
+                }
+                essayLines.innerHTML = html;
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 8. BOOTSTRAP APPLICATION ON LOAD
+         * =========================================================================
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPWA();
+            loadFromStorage();
+            initTab1UI();
+            syncScanStateWithConfig();
+            updateNavBadge();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
